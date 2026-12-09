@@ -1,0 +1,10 @@
+import React from 'react';
+import { regiones, comunas } from '../utils/zonas';
+import { runValido } from '../utils/validaciones';
+export const perfilVacio={run:'',apellidos:'',fechaNacimiento:'',region:'',comuna:'',direccion:''};
+export default function PerfilCampos({datos,setDatos}) {
+ const set=(k,v)=>setDatos({...datos,[k]:v,...(k==='region'?{comuna:''}:{})});
+ const campo=(k,tipo,label,max,req=true)=> <div className="mb-3"><label className="form-label" htmlFor={'perfil-'+k}>{label}</label><input id={'perfil-'+k} type={tipo} autoComplete={{apellidos:'family-name',fechaNacimiento:'bday',direccion:'street-address',run:'off'}[k]} max={tipo==='date'?new Date().toLocaleDateString('sv-SE'):undefined} value={datos[k]||''} onChange={e=>set(k,e.target.value)} maxLength={max} required={req} className="form-control bg-black text-light border-secondary" /></div>;
+ const r=regiones.find(r=>r.nombre===datos.region);
+ return <>{campo('run','text','RUN sin puntos ni guion',9)}{datos.run&&!runValido(datos.run)&&<small className="text-warning">RUN inválido: revisa el dígito verificador.</small>}{campo('apellidos','text','Apellidos',100)}{campo('fechaNacimiento','date','Fecha de nacimiento (opcional)',undefined,false)}<div className="mb-3"><label htmlFor="perfil-region">Región</label><select id="perfil-region" autoComplete="address-level1" required className="form-select bg-black text-light" value={datos.region||''} onChange={e=>set('region',e.target.value)}><option value="">Selecciona una región</option>{regiones.map(r=><option key={r.id}>{r.nombre}</option>)}</select></div><div className="mb-3"><label htmlFor="perfil-comuna">Comuna</label><select id="perfil-comuna" autoComplete="address-level2" required className="form-select bg-black text-light" value={datos.comuna||''} onChange={e=>set('comuna',e.target.value)}><option value="">Selecciona una comuna</option>{comunas.filter(c=>c.id_region===r?.id).map(c=><option key={c.id}>{c.nombre}</option>)}</select></div>{campo('direccion','text','Dirección',300)}</>;
+}
